@@ -13,20 +13,22 @@
 #include "hypatia/CoordOps.h"
 
 #include "hypatia/Luna.h"
+#include "hypatia/models/Chiron.h"
 #include "hypatia/models/Pluto.h"
 #include "hypatia/models/VSOP87.h"
 
-static char* bodyNames[] = { (char*)"Sun", (char*)"Mercury", (char*)"Venus", (char*)"Earth", (char*)"Mars", (char*)"Jupiter", (char*)"Saturn", (char*)"Uranus", (char*)"Neptune", (char*)"Pluto", (char*)"Luna", (char*)"Satellite" };
+static char* bodyNames[] = { (char*)"Sun", (char*)"Mercury", (char*)"Venus", (char*)"Earth", (char*)"Mars", (char*)"Jupiter", (char*)"Saturn", (char*)"Uranus", (char*)"Neptune", (char*)"Pluto", (char*)"Luna", (char*)"Satellite", (char*)"Chiron" };
 
 static char* zodiacSigns[] = { (char*)"Ari", (char*)"Taurus", (char*)"Gemini", (char*)"Cancer", (char*)"Leo", (char*)"Virgo", (char*)"Libra", (char*)"Scorpion", (char*)"Sagittarius", (char*)"Capricorn", (char*)"Aquarius", (char*)"Pisces" };
 
-//                         Sun,  Mercury, Venus, Earth,  Mars, Jupiter, Saturn, Uranus, Neptune, Pluto,   Moon, Sats
-static double period[] = { 0.0, 0.240846, 0.615,   1.0, 1.881,   11.86,  29.46,  84.01,   164.8, 248.1, 0.0751,  0.0 };
+//                         Sun,  Mercury, Venus, Earth,  Mars, Jupiter, Saturn, Uranus, Neptune, Pluto,   Moon, Sats, Chiron
+static double period[] = { 0.0, 0.240846, 0.615,   1.0, 1.881,   11.86,  29.46,  84.01,   164.8, 248.1, 0.0751,  0.0,  50.7 };
 
-Body::Body() : m_jcentury(0.0), m_ha(0.0), m_bodyId(NAB), m_retrograde(false) {
+// m_jcentury starts far from any date: a body is computed the first time even at J2000 (century 0)
+Body::Body() : m_jcentury(1e9), m_ha(0.0), m_bodyId(NAB), m_retrograde(false) {
 }
 
-Body::Body( BodyId _body ) : m_jcentury(0.0), m_ha(0.0), m_bodyId(_body), m_retrograde(false) {
+Body::Body( BodyId _body ) : m_jcentury(1e9), m_ha(0.0), m_bodyId(_body), m_retrograde(false) {
 }
 
 Body::~Body() {
@@ -52,7 +54,7 @@ double Body::getHourAngle(ANGLE_UNIT _type) const {
 }
 
 double Body::getPeriod(TIME_UNIT _unit) const {
-    if (m_bodyId > SUN && m_bodyId < SATELLITE) {
+    if ((m_bodyId > SUN && m_bodyId < SATELLITE) || m_bodyId == CHIRON) {
         return TimeOps::yearTo(period[m_bodyId], _unit);
     }
     else {
@@ -84,6 +86,7 @@ bool Body::isRetrograde() const {
  * Dispatches to the appropriate model:
  *   - LUNA    : ELP2000-82 truncated via Luna::compute()
  *   - PLUTO   : Meeus Pluto series via Pluto::calcAllLocs()
+ *   - CHIRON  : JPL Horizons table via Chiron::calcAllLocs()
  *   - SUN     : VSOP87 for EARTH, then inverted (geocentric view)
  *   - Planets : VSOP87 heliocentric, then converted to geocentric
  *
@@ -122,6 +125,12 @@ void Body::compute( Observer& _obs ) {
         else if (PLUTO == m_bodyId) {    /* not VSOP */
             double hLng, hLat, rad = 0.0;
             Pluto::calcAllLocs(hLng, hLat, rad, m_jcentury);
+            m_heliocentric = Ecliptic(hLng, hLat, rad, RADS, AU);
+            m_geocentric = CoordOps::toGeocentric(_obs, m_heliocentric);
+        }
+        else if (CHIRON == m_bodyId) {   /* not VSOP */
+            double hLng, hLat, rad = 0.0;
+            Chiron::calcAllLocs(hLng, hLat, rad, m_jcentury);
             m_heliocentric = Ecliptic(hLng, hLat, rad, RADS, AU);
             m_geocentric = CoordOps::toGeocentric(_obs, m_heliocentric);
         }
@@ -165,7 +174,7 @@ void Body::compute( Observer& _obs ) {
         }
 
         // Cache retrograde status using consecutive-longitude comparison (no extra allocations)
-        if (m_bodyId != SUN && m_bodyId != LUNA && prevJC != 0.0) {
+        if (m_bodyId != SUN && m_bodyId != LUNA && prevJC < 1e8) {
             double currLng = m_geocentric.getLongitude(RADS);
             double diff = currLng - prevLng;
             while (diff <= -MathOps::PI) diff += MathOps::TAU;
