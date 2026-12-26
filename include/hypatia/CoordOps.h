@@ -253,9 +253,9 @@ public:
     static double earthEccentricity( double _jc );
     
     /**
-     * meanObliquity()  - calculate the mean obliquity for a given jd
+     * meanObliquity()  - calculate the mean obliquity for a given Julian century
      *
-     * @param jd - julian day (valid for years -8000 to +12000)
+     * @param _jcentury - Julian centuries from J2000.0 (valid for years -8000 to +12000)
      *
      * @return Mean obliquity (epsilon sub 0) in radians.
      *
