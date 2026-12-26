@@ -87,7 +87,7 @@ const double LunarFundimentals_F[5] = {
 // Luna longitude & radius terms
 
 const LunarTerms1 LunarLonRad[60] = {
-    { 0,  0,  1,  0,  6288774, -20905335 },
+    { 0,  0,  1,  0,  6288774, -20905355 },
     { 2,  0, -1,  0,  1274027,  -3699111 },
     { 2,  0,  0,  0,   658314,  -2955968 },
     { 0,  0,  2,  0,   213618,   -569925 },
@@ -201,7 +201,7 @@ const LunarTerms2 LunarLat[60] = {
     { 1,  1,  0, -1,     223 },
     { 1,  1,  0,  1,     223 },
     { 0,  1, -2, -1,    -220 },
-    { 2,  1, -2, -1,    -220 },
+    { 2,  1, -1, -1,    -220 },
     { 1,  0,  1,  1,    -185 },
     { 2, -1, -2, -1,     181 },
     { 0,  1,  2,  1,    -177 },
@@ -237,7 +237,7 @@ double Luna::getPhaseAngle(ANGLE_UNIT _type) {
     double phase = MathOps::normalize(
         180 - MathOps::toDegrees(m_f.D)
           - 6.289 * sin( m_f.Mp )
-          + 2.110 * sin( m_f.M )
+          + 2.100 * sin( m_f.M )
           - 1.274 * sin( (2 * m_f.D) - m_f.Mp )
           - 0.658 * sin( 2 * m_f.D )
           - 0.214 * sin( 2 * m_f.Mp )

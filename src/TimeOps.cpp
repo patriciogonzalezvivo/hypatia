@@ -1649,7 +1649,7 @@ double TimeOps::equationOfTime( double jd ) {
     // nutation( jd, 0 /*&dPsiSec*/, &dEpsSec );
     double dEpsSec;
     CoordOps::nutation( jd, 0 , &dEpsSec );
-    double Eps = CoordOps::meanObliquity(jd) + MathOps::secToRadians(dEpsSec);
+    double Eps = CoordOps::meanObliquity(T) + MathOps::secToRadians(dEpsSec);
     
     double y = tan(Eps/2.);
     y *= y;    // tan^2
@@ -1690,7 +1690,7 @@ double TimeOps::equinoxSolstice( int _year, SolExType _season, TIME_TYPE _time )
         { 1721139.29189, 365242.13740, +0.06134, +0.00111, -0.00071 }, // SPRING
         { 1721233.25401, 365241.72562, -0.05323, +0.00907, +0.00025 }, // SUMMER
         { 1721325.70455, 365242.49558, -0.11677, -0.00297, +0.00074 }, // AUTUMN
-        { 1721414.39987, 365242.99257, -0.00769, -0.00933, -0.00006 }  // WINTER
+        { 1721414.39987, 365242.88257, -0.00769, -0.00933, -0.00006 }  // WINTER
     };
     
     static const double yTermsB[4][N_Y_TERMS] = { // 1000 to 3000 A.D.
@@ -1741,7 +1741,7 @@ double TimeOps::equinoxSolstice( int _year, SolExType _season, TIME_TYPE _time )
         {  50.,  21.02,   2281.226 },
         {  45., 247.54,  29929.562 },
         {  44., 325.15,  31555.956 },
-        {  29.,  60.73,   4443.417 },
+        {  29.,  60.93,   4443.417 },
         {  18., 155.12,  67555.328 },
         {  17., 288.79,   4562.452 },
         {  16., 198.04,  62894.029 },
